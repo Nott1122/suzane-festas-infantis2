@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Suzane Festas Infantis - Sistema de Aluguel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary-pink: #ff69b4;
+            --dark-pink: #ff1493;
+            --light-pink: #ffe4e1;
+            --white: #ffffff;
+            --shadow: rgba(255, 105, 180, 0.2);
+            --text: #333;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fff5f7 0%, #ffe4e1 100%);
+            min-height: 100vh;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+            width: 100%;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-pink) 0%, var(--dark-pink) 100%);
+            color: white;
+            padding: 25px 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px var(--shadow);
+            border-radius: 0 0 25px 25px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.3; }
+        }
+
+        header h1 {
+            font-size: clamp(1.5em, 5vw, 2.5em);
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        header p {
+            font-size: clamp(0.9em, 3vw, 1.1em);
+            opacity: 0.95;
+            position: relative;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            padding: 0 5px;
+        }
+
+        .nav-btn {
+            background: white;
+            border: 2px solid var(--primary-pink);
+            color: var(--primary-pink);
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px var(--shadow);
+            font-size: clamp(0.8em, 3.5vw, 0.95em);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--primary-pink);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 5px 20px var(--shadow);
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 105, 180, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            color: var(--dark-pink);
+            font-size: clamp(1.3em, 5vw, 1.8em);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            background: var(--primary-pink);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:hover {
+            background: var(--dark-pink);
+            box-shadow: 0 5px 15px var(--shadow);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #ff4757;
+        }
+
+        .btn-danger:hover {
+            background: #ff3838;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9em;
+        }
+
+        /* Tabela Responsiva */
+        .table-container {
+            overflow-x: auto;
+            margin: 0 -5px;
+            padding: 0 5px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: clamp(0.85em, 3vw, 0.95em);
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--light-pink) 0%, #fff0f3 100%);
+            color: var(--dark-pink);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            white-space: nowrap;
+        }
+
+        tr:hover {
+            background: #fff5f7;
+        }
+
+        /* Mobile Cards para quando a tabela não couber */
+        .mobile-cards {
+            display: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            padding: 10px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 25px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.3);
+            border: 2px solid var(--light-pink);
+            position: relative;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--dark-pink);
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            font-size: 1em;
+            transition: all 0.3s;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-pink);
+            box-shadow: 0 0 0 3px var(--shadow);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .address-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .whatsapp-icon {
+            color: #25D366;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: transform 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #e8f5e9;
+            vertical-align: middle;
+            margin-left: 5px;
+        }
+
+        .whatsapp-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-secondary {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .icon-btn.edit {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .icon-btn.delete {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+
+        .icon-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px var(--shadow);
+            border-left: 5px solid var(--primary-pink);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--light-pink);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+            color: var(--dark-pink);
+            flex-shrink: 0;
+        }
+
+        .stat-content h3 {
+            color: #666;
+            font-size: 0.85em;
+            margin-bottom: 3px;
+        }
+
+        .stat-content p {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--dark-pink);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: var(--light-pink);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #999;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .close-modal:hover {
+            background: #f0f0f0;
+            color: var(--dark-pink);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark-pink);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 3000;
+            font-weight: 500;
+            min-width: 280px;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .toast.show {
+            display: flex;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translate(-50%, 100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-wrapper::after {
+            content: '\f078';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-pink);
+            pointer-events: none;
+            font-size: 0.8em;
+        }
+
+        /* Cards Mobile para listas */
+        .mobile-list-item {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255, 105, 180, 0.1);
+        }
+
+        .mobile-list-item h3 {
+            color: var(--dark-pink);
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+
+        .mobile-list-item p {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mobile-list-item .actions {
+            margin-top: 10px;
+            justify-content: flex-end;
+            padding-top: 10px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        /* Desktop */
+        @media (min-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            header {
+                padding: 30px 0;
+                margin-bottom: 30px;
+            }
+
+            .card {
+                padding: 30px;
+            }
+
+            .card-header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .btn {
+                width: auto;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            }
+
+            .stat-card {
+                padding: 25px;
+            }
+
+            .stat-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5em;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            table {
+                min-width: auto;
+            }
+
+            th, td {
+                padding: 15px;
+            }
+
+            .mobile-cards {
+                display: none !important;
+            }
+
+            .table-container {
+                margin: 0;
+                padding: 0;
+                overflow-x: visible;
+            }
+        }
+
+        /* Mobile específico */
+        @media (max-width: 767px) {
+            .table-container {
+                margin: 10px -5px;
+                padding: 0 5px;
+            }
+
+            /* Esconder tabelas em mobile se preferir cards, 
+               mas mantemos scroll horizontal para dados completos */
+            .actions {
+                justify-content: flex-end;
+            }
+
+            .modal-content {
+                margin: 10px;
+                width: calc(100% - 20px);
+                max-height: 85vh;
+                padding: 20px;
+            }
+
+            .address-row {
+                grid-template-columns: 1fr;
+            }
+
+            .address-row button {
+                width: 100%;
+                margin-top: 5px;
+            }
+        }
+
+        /* Animações suaves */
+        * {
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-birthday-cake"></i> Suzane Festas Infantis</h1>
+        <p>Sistema de Gerenciamento de Aluguel de Enfeites</p>
+    </header>
+
+    <div class="container">
+        <nav>
+            <button class="nav-btn active" onclick="showSection('dashboard')">
+                <i class="fas fa-home"></i> <span>Dashboard</span>
+            </button>
+            <button class="nav-btn" onclick="showSection('produtos')">
+                <i class="fas fa-box"></i> <span>Produtos</span>
+            </button>
+            <button class="nav-btn" onclick="showSection('clientes')">
+                <i class="fas fa-users"></i> <span>Clientes</span>
+            </button>
+            <button class="nav-btn" onclick="showSection('alugueis')">
+                <i class="fas fa-calendar-check"></i> <span>Aluguéis</span>
+            </button>
+        </nav>
+
+        <!-- Dashboard -->
+        <section id="dashboard" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Total de Produtos</h3>
+                        <p id="stat-produtos">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Clientes Cadastrados</h3>
+                        <p id="stat-clientes">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Aluguéis Ativos</h3>
+                        <p id="stat-alugueis">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-clock"></i> Próximas Entregas</h2>
+                </div>
+                <div id="proximas-entregas" class="table-container">
+                    <div class="empty-state">
+                        <i class="fas fa-calendar"></i>
+                        <p>Nenhuma entrega próxima</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Produtos -->
+        <section id="produtos" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-box"></i> Produtos</h2>
+                    <button class="btn" onclick="openModal('produto')">
+                        <i class="fas fa-plus"></i> Novo Produto
+                    </button>
+                </div>
+                <div id="lista-produtos" class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Qtd Total</th>
+                                <th>Disponível</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-produtos"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Clientes -->
+        <section id="clientes" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-users"></i> Clientes</h2>
+                    <button class="btn" onclick="openModal('cliente')">
+                        <i class="fas fa-plus"></i> Novo Cliente
+                    </button>
+                </div>
+                <div id="lista-clientes" class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Endereço</th>
+                                <th>Telefone</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-clientes"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Aluguéis -->
+        <section id="alugueis" class="section">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-calendar-check"></i> Aluguéis</h2>
+                    <button class="btn" onclick="openModal('aluguel')">
+                        <i class="fas fa-plus"></i> Novo Aluguel
+                    </button>
+                </div>
+                <div id="lista-alugueis" class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Cliente</th>
+                                <th>Entrega</th>
+                                <th>Devolução</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-alugueis"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal Produto -->
+    <div id="modal-produto" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('produto')">&times;</span>
+            <h2 class="card-title" id="titulo-produto" style="margin-bottom: 20px;">Cadastrar Produto</h2>
+            <form id="form-produto" onsubmit="saveProduct(event)">
+                <input type="hidden" id="produto-id">
+                <div class="form-group">
+                    <label>Nome do Produto</label>
+                    <input type="text" id="produto-nome" required>
+                </div>
+                <div class="form-group">
+                    <label>Quantidade</label>
+                    <input type="number" id="produto-quantidade" min="1" required>
+                </div>
+                <div class="form-row" style="margin-top: 25px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('produto')" style="order: 1;">Cancelar</button>
+                    <button type="submit" class="btn" style="order: 2;">
+                        <i class="fas fa-save"></i> Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Cliente -->
+    <div id="modal-cliente" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('cliente')">&times;</span>
+            <h2 class="card-title" id="titulo-cliente" style="margin-bottom: 20px;">Cadastrar Cliente</h2>
+            <form id="form-cliente" onsubmit="saveClient(event)">
+                <input type="hidden" id="cliente-id">
+                <div class="form-group">
+                    <label>Nome</label>
+                    <input type="text" id="cliente-nome" required>
+                </div>
+                <div class="form-group">
+                    <label>CEP</label>
+                    <div class="address-row">
+                        <input type="text" id="cliente-cep" maxlength="9" placeholder="00000-000" required style="flex: 1;">
+                        <button type="button" class="btn btn-small" onclick="buscarCEP()" style="width: auto; white-space: nowrap;">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Endereço</label>
+                    <input type="text" id="cliente-endereco" readonly>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Número</label>
+                        <input type="text" id="cliente-numero" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Complemento</label>
+                        <input type="text" id="cliente-complemento">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Bairro</label>
+                    <input type="text" id="cliente-bairro" readonly>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Cidade</label>
+                        <input type="text" id="cliente-cidade" readonly>
+                    </div>
+                    <div class="form-group" style="max-width: 100px;">
+                        <label>UF</label>
+                        <input type="text" id="cliente-uf" readonly>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Telefone</label>
+                    <input type="tel" id="cliente-telefone" placeholder="(00) 00000-0000" required>
+                </div>
+                <div class="form-row" style="margin-top: 25px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('cliente')" style="order: 1;">Cancelar</button>
+                    <button type="submit" class="btn" style="order: 2;">
+                        <i class="fas fa-save"></i> Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Aluguel -->
+    <div id="modal-aluguel" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal('aluguel')">&times;</span>
+            <h2 class="card-title" id="titulo-aluguel" style="margin-bottom: 20px;">Novo Aluguel</h2>
+            <form id="form-aluguel" onsubmit="saveRental(event)">
+                <input type="hidden" id="aluguel-id">
+                <div class="form-group">
+                    <label>Produto</label>
+                    <div class="select-wrapper">
+                        <select id="aluguel-produto" required onchange="checkAvailability()">
+                            <option value="">Selecione...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Quantidade <span id="disp-info" style="font-size: 0.85em; color: #666; font-weight: normal;"></span></label>
+                    <input type="number" id="aluguel-quantidade" min="1" value="1" required onchange="checkAvailability()">
+                </div>
+                <div class="form-group">
+                    <label>Cliente</label>
+                    <div class="select-wrapper">
+                        <select id="aluguel-cliente" required>
+                            <option value="">Selecione...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data/Hora Entrega</label>
+                        <input type="datetime-local" id="aluguel-entrega" required onchange="checkAvailability()">
+                    </div>
+                    <div class="form-group">
+                        <label>Data/Hora Devolução</label>
+                        <input type="datetime-local" id="aluguel-devolucao" required onchange="checkAvailability()">
+                    </div>
+                </div>
+                <div id="availability-msg" style="margin-bottom: 15px; padding: 12px; border-radius: 8px; display: none; font-size: 0.95em;"></div>
+                <div class="form-row" style="margin-top: 25px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('aluguel')" style="order: 1;">Cancelar</button>
+                    <button type="submit" class="btn" id="btn-save-aluguel" style="order: 2;">
+                        <i class="fas fa-save"></i> Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-msg">Operação realizada!</span>
+    </div>
+
+    <script>
+        // Dados em memória
+        let products = JSON.parse(localStorage.getItem('sf_products')) || [];
+        let clients = JSON.parse(localStorage.getItem('sf_clients')) || [];
+        let rentals = JSON.parse(localStorage.getItem('sf_rentals')) || [];
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDashboard();
+            renderProducts();
+            renderClients();
+            renderRentals();
+
+            // Máscaras
+            document.getElementById('cliente-cep').addEventListener('input', maskCEP);
+            document.getElementById('cliente-telefone').addEventListener('input', maskPhone);
+        });
+
+        // Navegação
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Encontrar o botão clicado
+            const btns = document.querySelectorAll('.nav-btn');
+            const index = ['dashboard', 'produtos', 'clientes', 'alugueis'].indexOf(sectionId);
+            if(index >= 0) btns[index].classList.add('active');
+
+            if(sectionId === 'dashboard') updateDashboard();
+            if(sectionId === 'produtos') renderProducts();
+            if(sectionId === 'clientes') renderClients();
+            if(sectionId === 'alugueis') renderRentals();
+            
+            // Scroll para o topo suavemente
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Dashboard
+        function updateDashboard() {
+            document.getElementById('stat-produtos').textContent = products.length;
+            document.getElementById('stat-clientes').textContent = clients.length;
+            
+            const activeRentals = rentals.filter(r => new Date(r.devolucao) > new Date());
+            document.getElementById('stat-alugueis').textContent = activeRentals.length;
+
+            // Próximas entregas (próximos 7 dias)
+            const hoje = new Date();
+            const proximos = rentals
+                .filter(r => {
+                    const entrega = new Date(r.entrega);
+                    const diff = (entrega - hoje) / (1000 * 60 * 60 * 24);
+                    return diff >= -1 && diff <= 7 && new Date(r.devolucao) > hoje;
+                })
+                .sort((a, b) => new Date(a.entrega) - new Date(b.entrega))
+                .slice(0, 5); // Limitar a 5 itens no dashboard
+
+            const container = document.getElementById('proximas-entregas');
+            
+            if(proximos.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-calendar"></i>
+                        <p>Nenhuma entrega próxima</p>
+                    </div>
+                `;
+            } else {
+                // Verificar se é mobile para usar layout diferente
+                const isMobile = window.innerWidth < 768;
+                
+                if(isMobile) {
+                    let html = '';
+                    proximos.forEach(r => {
+                        const prod = products.find(p => p.id === r.produtoId);
+                        const cli = clients.find(c => c.id === r.clienteId);
+                        if(prod && cli) {
+                            const data = new Date(r.entrega).toLocaleDateString('pt-BR', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                            });
+                            html += `
+                                <div class="mobile-list-item">
+                                    <h3>${prod.nome} (${r.quantidade}x)</h3>
+                                    <p><span><i class="fas fa-user"></i> ${cli.nome}</span></p>
+                                    <p><span><i class="fas fa-calendar"></i> ${data}</span></p>
+                                    <p><span><i class="fas fa-map-marker-alt"></i> ${cli.endereco}, ${cli.numero}</span></p>
+                                </div>
+                            `;
+                        }
+                    });
+                    container.innerHTML = html;
+                } else {
+                    let html = '<table><thead><tr><th>Data</th><th>Produto</th><th>Cliente</th><th>Endereço</th></tr></thead><tbody>';
+                    proximos.forEach(r => {
+                        const prod = products.find(p => p.id === r.produtoId);
+                        const cli = clients.find(c => c.id === r.clienteId);
+                        if(prod && cli) {
+                            const data = new Date(r.entrega).toLocaleDateString('pt-BR');
+                            html += `
+                                <tr>
+                                    <td>${data}</td>
+                                    <td>${prod.nome} (${r.quantidade}x)</td>
+                                    <td>${cli.nome}</td>
+                                    <td>${cli.endereco}, ${cli.numero}</td>
+                                </tr>
+                            `;
+                        }
+                    });
+                    html += '</tbody></table>';
+                    container.innerHTML = html;
+                }
+            }
+        }
+
+        // Produtos
+        function renderProducts() {
+            const tbody = document.getElementById('tbody-produtos');
+            tbody.innerHTML = '';
+            
+            if(products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:40px;color:#999">Nenhum produto cadastrado</td></tr>';
+                return;
+            }
+            
+            products.forEach(p => {
+                const alugados = rentals.filter(r => r.produtoId === p.id && new Date(r.devolucao) > new Date())
+                    .reduce((sum, r) => sum + parseInt(r.quantidade), 0);
+                const disponivel = p.quantidade - alugados;
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${p.nome}</strong></td>
+                    <td>${p.quantidade}</td>
+                    <td>${disponivel}</td>
+                    <td><span class="badge ${disponivel > 0 ? 'badge-success' : 'badge-danger'}">${disponivel > 0 ? 'Disponível' : 'Indisponível'}</span></td>
+                    <td class="actions">
+                        <button class="icon-btn edit" onclick="editProduct(${p.id})" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="icon-btn delete" onclick="deleteProduct(${p.id})" title="Excluir">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openModal(type, editId = null) {
+            const modal = document.getElementById(`modal-${type}`);
+            modal.classList.add('active');
+            
+            // Prevenir scroll do body no mobile
+            document.body.style.overflow = 'hidden';
+            
+            if(type === 'produto') {
+                document.getElementById('form-produto').reset();
+                document.getElementById('produto-id').value = '';
+                document.getElementById('titulo-produto').textContent = editId ? 'Editar Produto' : 'Cadastrar Produto';
+                
+                if(editId) {
+                    const p = products.find(x => x.id === editId);
+                    if(p) {
+                        document.getElementById('produto-id').value = p.id;
+                        document.getElementById('produto-nome').value = p.nome;
+                        document.getElementById('produto-quantidade').value = p.quantidade;
+                    }
+                }
+            } else if(type === 'cliente') {
+                document.getElementById('form-cliente').reset();
+                document.getElementById('cliente-id').value = '';
+                document.getElementById('titulo-cliente').textContent = editId ? 'Editar Cliente' : 'Cadastrar Cliente';
+                
+                ['endereco', 'bairro', 'cidade', 'uf'].forEach(field => {
+                    document.getElementById(`cliente-${field}`).readOnly = false;
+                });
+
+                if(editId) {
+                    const c = clients.find(x => x.id === editId);
+                    if(c) {
+                        document.getElementById('cliente-id').value = c.id;
+                        document.getElementById('cliente-nome').value = c.nome;
+                        document.getElementById('cliente-cep').value = c.cep;
+                        document.getElementById('cliente-endereco').value = c.endereco;
+                        document.getElementById('cliente-numero').value = c.numero;
+                        document.getElementById('cliente-complemento').value = c.complemento || '';
+                        document.getElementById('cliente-bairro').value = c.bairro;
+                        document.getElementById('cliente-cidade').value = c.cidade;
+                        document.getElementById('cliente-uf').value = c.uf;
+                        document.getElementById('cliente-telefone').value = c.telefone;
+                    }
+                }
+            } else if(type === 'aluguel') {
+                document.getElementById('form-aluguel').reset();
+                document.getElementById('aluguel-id').value = '';
+                document.getElementById('titulo-aluguel').textContent = editId ? 'Editar Aluguel' : 'Novo Aluguel';
+                document.getElementById('availability-msg').style.display = 'none';
+                
+                const selProd = document.getElementById('aluguel-produto');
+                const selCli = document.getElementById('aluguel-cliente');
+                selProd.innerHTML = '<option value="">Selecione...</option>';
+                selCli.innerHTML = '<option value="">Selecione...</option>';
+                
+                products.forEach(p => selProd.add(new Option(p.nome, p.id)));
+                clients.forEach(c => selCli.add(new Option(c.nome, c.id)));
+                
+                if(editId) {
+                    const r = rentals.find(x => x.id === editId);
+                    if(r) {
+                        document.getElementById('aluguel-id').value = r.id;
+                        document.getElementById('aluguel-produto').value = r.produtoId;
+                        document.getElementById('aluguel-quantidade').value = r.quantidade;
+                        document.getElementById('aluguel-cliente').value = r.clienteId;
+                        
+                        const entrega = new Date(r.entrega);
+                        const devolucao = new Date(r.devolucao);
+                        document.getElementById('aluguel-entrega').value = entrega.toISOString().slice(0,16);
+                        document.getElementById('aluguel-devolucao').value = devolucao.toISOString().slice(0,16);
+                    }
+                }
+            }
+        }
+
+        function closeModal(type) {
+            document.getElementById(`modal-${type}`).classList.remove('active');
+            document.body.style.overflow = ''; // Restaurar scroll
+        }
+
+        function saveProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById('produto-id').value;
+            const nome = document.getElementById('produto-nome').value;
+            const quantidade = parseInt(document.getElementById('produto-quantidade').value);
+            
+            if(id) {
+                const idx = products.findIndex(p => p.id == id);
+                if(idx !== -1) {
+                    products[idx].nome = nome;
+                    products[idx].quantidade = quantidade;
+                }
+            } else {
+                products.push({ id: Date.now(), nome, quantidade });
+            }
+            
+            localStorage.setItem('sf_products', JSON.stringify(products));
+            closeModal('produto');
+            renderProducts();
+            updateDashboard();
+            showToast('Produto salvo com sucesso!');
+        }
+
+        function editProduct(id) {
+            openModal('produto', id);
+        }
+
+        function deleteProduct(id) {
+            if(confirm('Tem certeza que deseja excluir este produto?')) {
+                products = products.filter(p => p.id !== id);
+                rentals = rentals.filter(r => r.produtoId !== id);
+                localStorage.setItem('sf_products', JSON.stringify(products));
+                localStorage.setItem('sf_rentals', JSON.stringify(rentals));
+                renderProducts();
+                updateDashboard();
+                showToast('Produto excluído!');
+            }
+        }
+
+        // Clientes
+        function renderClients() {
+            const tbody = document.getElementById('tbody-clientes');
+            tbody.innerHTML = '';
+            
+            if(clients.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:40px;color:#999">Nenhum cliente cadastrado</td></tr>';
+                return;
+            }
+            
+            clients.forEach(c => {
+                const tr = document.createElement('tr');
+                const endereco = `${c.endereco}, ${c.numero} - ${c.bairro}`;
+                const whatsappLink = `https://wa.me/55${c.telefone.replace(/\D/g,'')}`;
+                
+                tr.innerHTML = `
+                    <td><strong>${c.nome}</strong></td>
+                    <td style="font-size: 0.9em;">${endereco}</td>
+                    <td>
+                        ${c.telefone}
+                        <a href="${whatsappLink}" target="_blank" class="whatsapp-icon" title="Abrir WhatsApp">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </td>
+                    <td class="actions">
+                        <button class="icon-btn edit" onclick="editClient(${c.id})" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="icon-btn delete" onclick="deleteClient(${c.id})" title="Excluir">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function maskCEP(e) {
+            let v = e.target.value.replace(/\D/g,'');
+            v = v.replace(/^(\d{5})(\d)/,'\$1-\$2');
+            e.target.value = v;
+        }
+
+        function maskPhone(e) {
+            let v = e.target.value.replace(/\D/g,'');
+            if(v.length > 10) {
+                v = v.replace(/^(\d{2})(\d{5})(\d{4})/,'(\$1) \$2-$3');
+            } else {
+                v = v.replace(/^(\d{2})(\d{4})(\d{4})/,'(\$1) \$2-$3');
+            }
+            e.target.value = v;
+        }
+
+        async function buscarCEP() {
+            const cep = document.getElementById('cliente-cep').value.replace(/\D/g,'');
+            if(cep.length !== 8) {
+                alert('CEP inválido!');
+                return;
+            }
+            
+            const btn = document.querySelector('button[onclick="buscarCEP()"]');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<div class="loading"></div>';
+            btn.disabled = true;
+            
+            try {
+                const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                const data = await res.json();
+                
+                if(data.erro) throw new Error('CEP não encontrado');
+                
+                document.getElementById('cliente-endereco').value = data.logradouro || '';
+                document.getElementById('cliente-bairro').value = data.bairro || '';
+                document.getElementById('cliente-cidade').value = data.localidade || '';
+                document.getElementById('cliente-uf').value = data.uf || '';
+                
+                ['endereco', 'bairro', 'cidade', 'uf'].forEach(field => {
+                    const el = document.getElementById(`cliente-${field}`);
+                    el.readOnly = el.value !== '';
+                });
+                
+                if(data.logradouro) {
+                    document.getElementById('cliente-numero').focus();
+                }
+                
+            } catch(err) {
+                alert('Erro ao buscar CEP: ' + err.message);
+            } finally {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }
+        }
+
+        function saveClient(e) {
+            e.preventDefault();
+            const id = document.getElementById('cliente-id').value;
+            const clientData = {
+                id: id ? parseInt(id) : Date.now(),
+                nome: document.getElementById('cliente-nome').value,
+                cep: document.getElementById('cliente-cep').value,
+                endereco: document.getElementById('cliente-endereco').value,
+                numero: document.getElementById('cliente-numero').value,
+                complemento: document.getElementById('cliente-complemento').value,
+                bairro: document.getElementById('cliente-bairro').value,
+                cidade: document.getElementById('cliente-cidade').value,
+                uf: document.getElementById('cliente-uf').value,
+                telefone: document.getElementById('cliente-telefone').value
+            };
+            
+            if(id) {
+                const idx = clients.findIndex(c => c.id == id);
+                if(idx !== -1) clients[idx] = clientData;
+            } else {
+                clients.push(clientData);
+            }
+            
+            localStorage.setItem('sf_clients', JSON.stringify(clients));
+            closeModal('cliente');
+            renderClients();
+            updateDashboard();
+            showToast('Cliente salvo com sucesso!');
+        }
+
+        function editClient(id) {
+            openModal('cliente', id);
+        }
+
+        function deleteClient(id) {
+            if(confirm('Tem certeza que deseja excluir este cliente? Isso também removerá seus aluguéis.')) {
+                clients = clients.filter(c => c.id !== id);
+                rentals = rentals.filter(r => r.clienteId !== id);
+                localStorage.setItem('sf_clients', JSON.stringify(clients));
+                localStorage.setItem('sf_rentals', JSON.stringify(rentals));
+                renderClients();
+                renderRentals();
+                updateDashboard();
+                showToast('Cliente excluído!');
+            }
+        }
+
+        // Aluguéis
+        function renderRentals() {
+            const tbody = document.getElementById('tbody-alugueis');
+            tbody.innerHTML = '';
+            
+            if(rentals.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:#999">Nenhum aluguel cadastrado</td></tr>';
+                return;
+            }
+            
+            const now = new Date();
+            
+            rentals
+                .sort((a, b) => new Date(b.entrega) - new Date(a.entrega))
+                .forEach(r => {
+                    const prod = products.find(p => p.id === r.produtoId);
+                    const cli = clients.find(c => c.id === r.clienteId);
+                    if(!prod || !cli) return;
+                    
+                    const entrega = new Date(r.entrega);
+                    const devolucao = new Date(r.devolucao);
+                    
+                    let status, badgeClass;
+                    if(now < entrega) {
+                        status = 'Agendado';
+                        badgeClass = 'badge-warning';
+                    } else if(now >= entrega && now <= devolucao) {
+                        status = 'Em andamento';
+                        badgeClass = 'badge-success';
+                    } else {
+                        status = 'Concluído';
+                        badgeClass = 'badge-secondary';
+                    }
+                    
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${prod.nome}</strong><br><small>${r.quantidade}x</small></td>
+                        <td>${cli.nome}</td>
+                        <td style="font-size: 0.9em; white-space: nowrap;">${entrega.toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'})}</td>
+                        <td style="font-size: 0.9em; white-space: nowrap;">${devolucao.toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'})}</td>
+                        <td><span class="badge ${badgeClass}">${status}</span></td>
+                        <td class="actions">
+                            <button class="icon-btn edit" onclick="editRental(${r.id})" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="icon-btn delete" onclick="deleteRental(${r.id})" title="Excluir">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+        }
+
+        function checkAvailability() {
+            const prodId = document.getElementById('aluguel-produto').value;
+            const quantidade = parseInt(document.getElementById('aluguel-quantidade').value) || 0;
+            const entrega = new Date(document.getElementById('aluguel-entrega').value);
+            const devolucao = new Date(document.getElementById('aluguel-devolucao').value);
+            const aluguelId = document.getElementById('aluguel-id').value;
+            const msgDiv = document.getElementById('availability-msg');
+            const btn = document.getElementById('btn-save-aluguel');
+            
+            if(!prodId || !entrega.getTime() || !devolucao.getTime()) {
+                msgDiv.style.display = 'none';
+                btn.disabled = false;
+                return;
+            }
+            
+            if(devolucao <= entrega) {
+                msgDiv.style.cssText = 'background:#f8d7da;color:#721c24;padding:12px;border-radius:8px;margin-bottom:15px;display:block;';
+                msgDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> A data de devolução deve ser posterior à data de entrega!';
+                btn.disabled = true;
+                return;
+            }
+            
+            const prod = products.find(p => p.id == prodId);
+            if(!prod) return;
+            
+            const conflitos = rentals.filter(r => {
+                if(r.produtoId != prodId) return false;
+                if(aluguelId && r.id == aluguelId) return false;
+                const rEntrega = new Date(r.entrega);
+                const rDevolucao = new Date(r.devolucao);
+                return (entrega < rDevolucao && devolucao > rEntrega);
+            });
+            
+            const totalAlugado = conflitos.reduce((sum, r) => sum + parseInt(r.quantidade), 0);
+            const disponivel = prod.quantidade - totalAlugado;
+            
+            document.getElementById('disp-info').textContent = `(Disponível: ${disponivel})`;
+            
+            if(disponivel < quantidade) {
+                msgDiv.style.cssText = 'background:#f8d7da;color:#721c24;padding:12px;border-radius:8px;margin-bottom:15px;display:block;';
+                msgDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> Disponível: ${disponivel}, Solicitado: ${quantidade}`;
+                btn.disabled = true;
+            } else {
+                msgDiv.style.cssText = 'background:#d4edda;color:#155724;padding:12px;border-radius:8px;margin-bottom:15px;display:block;';
+                msgDiv.innerHTML = '<i class="fas fa-check-circle"></i> Produto disponível para o período!';
+                btn.disabled = false;
+            }
+        }
+
+        function saveRental(e) {
+            e.preventDefault();
+            const id = document.getElementById('aluguel-id').value;
+            const rentalData = {
+                id: id ? parseInt(id) : Date.now(),
+                produtoId: parseInt(document.getElementById('aluguel-produto').value),
+                quantidade: parseInt(document.getElementById('aluguel-quantidade').value),
+                clienteId: parseInt(document.getElementById('aluguel-cliente').value),
+                entrega: document.getElementById('aluguel-entrega').value,
+                devolucao: document.getElementById('aluguel-devolucao').value
+            };
+            
+            const prod = products.find(p => p.id === rentalData.produtoId);
+            const conflitos = rentals.filter(r => {
+                if(r.produtoId !== rentalData.produtoId) return false;
+                if(id && r.id === parseInt(id)) return false;
+                const rEntrega = new Date(r.entrega);
+                const rDevolucao = new Date(r.devolucao);
+                const entrega = new Date(rentalData.entrega);
+                const devolucao = new Date(rentalData.devolucao);
+                return (entrega < rDevolucao && devolucao > rEntrega);
+            });
+            
+            const totalAlugado = conflitos.reduce((sum, r) => sum + r.quantidade, 0);
+            if(prod.quantidade - totalAlugado < rentalData.quantidade) {
+                alert('Produto não disponível para estas datas e quantidade!');
+                return;
+            }
+            
+            if(id) {
+                const idx = rentals.findIndex(r => r.id == id);
+                if(idx !== -1) rentals[idx] = rentalData;
+            } else {
+                rentals.push(rentalData);
+            }
+            
+            localStorage.setItem('sf_rentals', JSON.stringify(rentals));
+            closeModal('aluguel');
+            renderRentals();
+            updateDashboard();
+            showToast('Aluguel salvo com sucesso!');
+        }
+
+        function editRental(id) {
+            openModal('aluguel', id);
+        }
+
+        function deleteRental(id) {
+            if(confirm('Tem certeza que deseja excluir este aluguel?')) {
+                rentals = rentals.filter(r => r.id !== id);
+                localStorage.setItem('sf_rentals', JSON.stringify(rentals));
+                renderRentals();
+                updateDashboard();
+                showToast('Aluguel excluído!');
+            }
+        }
+
+        // Toast
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(e) {
+            if(e.target.classList.contains('modal')) {
+                closeModal(e.target.id.replace('modal-', ''));
+            }
+        }
+
+        // Fechar modal com ESC
+        document.addEventListener('keydown', function(e) {
+            if(e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(modal => {
+                    closeModal(modal.id.replace('modal-', ''));
+                });
+            }
+        });
+    </script>
+</body>
+</html>
